@@ -1,5 +1,7 @@
 # BrainLoop
 
+[![CI](https://github.com/nova-yi/brainloop/actions/workflows/ci.yml/badge.svg)](https://github.com/nova-yi/brainloop/actions/workflows/ci.yml)
+
 **AI 学习教练：间隔重复 + 游戏化。**  
 把笔记拆成问答卡片，用 FSRS 算法安排每天该复习什么，再用 XP、连击和成就把「坚持」变得可感知。
 
