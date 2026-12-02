@@ -24,6 +24,9 @@ export interface Card {
   difficulty: number;
   reps: number;
   lapses: number;
+  wrong_count: number;
+  recovery_streak: number;
+  in_mistake_book: boolean;
   last_review: string | null;
   created_at: string;
 }
@@ -59,6 +62,21 @@ export interface ReviewResult {
   level_target: number;
   streak_days: number;
   unlocked: Achievement[];
+  left_mistakes: boolean;
+}
+
+export interface MistakeItem {
+  card: Card;
+  deck_name: string;
+  wrong_count: number;
+  recovery_streak: number;
+  last_wrong_at: string | null;
+}
+
+export interface MistakesResult {
+  total: number;
+  due_now: number;
+  items: MistakeItem[];
 }
 
 export interface DailyPoint {
@@ -86,6 +104,7 @@ export interface Stats {
   level_target: number;
   daily_goal: number;
   today_reviews: number;
+  mistakes_count: number;
   daily: DailyPoint[];
   heatmap: DailyPoint[];
   mastery: Mastery;
@@ -173,8 +192,16 @@ export const api = {
       body: JSON.stringify({ deck_id: deckId, cards: payload }),
     }),
 
-  queue: (deckId?: number, limit = 50) =>
-    request<QueueItem[]>(`/review/queue${qs({ deck_id: deckId, limit })}`),
+  queue: (deckId?: number, limit = 50, mistakesOnly = false) =>
+    request<QueueItem[]>(
+      `/review/queue${qs({
+        deck_id: deckId,
+        limit,
+        mistakes_only: mistakesOnly ? "true" : undefined,
+      })}`,
+    ),
+
+  mistakes: () => request<MistakesResult>("/mistakes"),
 
   review: (cardId: number, rating: number) =>
     request<ReviewResult>(`/review/${cardId}`, {

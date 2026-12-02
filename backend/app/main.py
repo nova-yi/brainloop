@@ -4,9 +4,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api import ai, cards, decks, review, stats, system
+from .api import ai, cards, decks, mistakes, review, stats, system
 from .config import settings
-from .database import Base, SessionLocal, engine
+from .database import Base, SessionLocal, apply_migrations, engine
 from .services.seed import seed_if_empty
 
 logging.basicConfig(
@@ -18,6 +18,7 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(engine)
+    apply_migrations()
     db = SessionLocal()
     try:
         seed_if_empty(db)
@@ -46,6 +47,7 @@ for router in (
     decks.router,
     cards.router,
     review.router,
+    mistakes.router,
     stats.router,
     ai.router,
 ):

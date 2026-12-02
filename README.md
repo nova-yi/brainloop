@@ -24,6 +24,7 @@
 
 - **间隔重复**：FSRS-4.5 调度，四档评分（忘记 / 困难 / 良好 / 简单）
 - **今日队列**：只出现到期卡片，支持空格翻面、1-4 键评分
+- **错题本**：评分「忘记」自动收集，连续答对 2 次移出，支持一键专项复习
 - **卡片管理**：卡片集、卡片增删、标签、搜索
 - **AI 生成**：粘贴笔记自动拆成问答卡，LLM 可选，失败自动降级为规则生成
 - **AI 讲解**：为单张卡片生成解释与记忆建议
@@ -119,8 +120,9 @@ LLM_MODEL=deepseek-chat
 | GET | `/api/v1/cards` | 卡片列表（`deck_id` / `q` / 分页） |
 | POST | `/api/v1/cards` | 新建卡片 |
 | POST | `/api/v1/cards/bulk` | 批量导入 |
-| GET | `/api/v1/review/queue` | 今日到期队列（含四档间隔预览） |
+| GET | `/api/v1/review/queue` | 复习队列（含四档间隔预览，`mistakes_only` 专项） |
 | POST | `/api/v1/review/{card_id}` | 提交评分并更新调度 |
+| GET | `/api/v1/mistakes` | 错题本列表 |
 | GET | `/api/v1/stats/overview` | 统计概览 |
 | GET | `/api/v1/stats/achievements` | 成就列表 |
 | POST | `/api/v1/ai/generate` | 笔记生成卡片 |
@@ -161,7 +163,7 @@ brainloop/
 │  └─ tests/
 ├─ frontend/
 │  └─ src/
-│     ├─ pages/        # 学习 / 卡片集 / AI 生成 / 统计
+│     ├─ pages/        # 学习 / 错题本 / 卡片集 / AI 生成 / 统计
 │     ├─ components/
 │     └─ api/
 └─ docker-compose.yml
@@ -170,10 +172,10 @@ brainloop/
 ## Roadmap
 
 - [x] FSRS 调度、今日队列、卡片管理
+- [x] 错题本与弱项专项复习
 - [x] XP / 等级 / 连击 / 成就
 - [x] AI 卡片生成与讲解（可选 LLM）
 - [x] 学习热力图与掌握度统计
-- [ ] 错题本与弱项专项复习
 - [ ] Markdown / Anki / CSV 导入导出
 - [ ] 移动端 PWA 与离线复习
 - [ ] 周报与好友 PK

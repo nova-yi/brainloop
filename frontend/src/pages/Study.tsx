@@ -41,12 +41,14 @@ const ratingOptions = [
 export default function Study() {
   const [searchParams] = useSearchParams();
   const deckParam = searchParams.get("deck");
+  const mode = searchParams.get("mode");
+  const mistakesOnly = mode === "mistakes";
   const deckId = deckParam ? Number(deckParam) : undefined;
 
   const queryClient = useQueryClient();
   const queueQuery = useQuery({
-    queryKey: ["queue", deckId ?? "all"],
-    queryFn: () => api.queue(deckId),
+    queryKey: ["queue", mistakesOnly ? "mistakes" : deckId ?? "all"],
+    queryFn: () => api.queue(deckId, 50, mistakesOnly),
   });
   const statsQuery = useQuery({ queryKey: ["stats"], queryFn: api.stats });
 
@@ -54,9 +56,11 @@ export default function Study() {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [sessionTotal, setSessionTotal] = useState(0);
-  const [toast, setToast] = useState<{ xp: number; unlocked: Achievement[] } | null>(
-    null,
-  );
+  const [toast, setToast] = useState<{
+    xp: number;
+    unlocked: Achievement[];
+    left: boolean;
+  } | null>(null);
 
   useEffect(() => {
     if (queueQuery.data) {
@@ -73,13 +77,18 @@ export default function Study() {
     mutationFn: ({ cardId, rating }: { cardId: number; rating: number }) =>
       api.review(cardId, rating),
     onSuccess: (result) => {
-      setToast({ xp: result.xp_gain, unlocked: result.unlocked });
+      setToast({
+        xp: result.xp_gain,
+        unlocked: result.unlocked,
+        left: result.left_mistakes,
+      });
       window.setTimeout(() => setToast(null), 2200);
       setIndex((value) => value + 1);
       setFlipped(false);
       queryClient.invalidateQueries({ queryKey: ["stats"] });
       queryClient.invalidateQueries({ queryKey: ["achievements"] });
       queryClient.invalidateQueries({ queryKey: ["decks"] });
+      queryClient.invalidateQueries({ queryKey: ["mistakes"] });
     },
   });
 
@@ -121,13 +130,15 @@ export default function Study() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-brand-600">
-            Study Session
+            {mistakesOnly ? "Mistake Drill" : "Study Session"}
           </div>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900">
-            今日学习
+            {mistakesOnly ? "错题专项复习" : "今日学习"}
           </h1>
           <p className="mt-1 text-sm text-zinc-500">
-            到期 {queue.length} 张 · 连续学习 {statsQuery.data?.streak_days ?? 0} 天
+            {mistakesOnly
+              ? `错题 ${queue.length} 张 · 连续答对 2 次移出`
+              : `到期 ${queue.length} 张 · 连续学习 ${statsQuery.data?.streak_days ?? 0} 天`}
           </p>
         </div>
         {sessionTotal > 0 && (
@@ -167,11 +178,18 @@ export default function Study() {
 
       {!queueQuery.isLoading && !queueQuery.isError && !finished && !current && (
         <EmptyState
-          title="今天没有到期卡片"
-          description="所有卡片都排到了未来。可以去卡片集里补充新内容，或者等明天再来。"
+          title={mistakesOnly ? "错题本已经清空" : "今天没有到期卡片"}
+          description={
+            mistakesOnly
+              ? "最近没有需要巩固的卡片，保持这个节奏。"
+              : "所有卡片都排到了未来。可以去卡片集里补充新内容，或者等明天再来。"
+          }
           action={
-            <Link to="/decks" className={buttonClass("primary")}>
-              去卡片集
+            <Link
+              to={mistakesOnly ? "/mistakes" : "/decks"}
+              className={buttonClass("primary")}
+            >
+              {mistakesOnly ? "返回错题本" : "去卡片集"}
             </Link>
           }
         />
@@ -184,6 +202,11 @@ export default function Study() {
               <span className="rounded-full bg-brand-50 px-2.5 py-1 font-medium text-brand-700">
                 {current.deck_name}
               </span>
+              {current.card.in_mistake_book && (
+                <span className="rounded-full bg-rose-50 px-2.5 py-1 font-medium text-rose-600">
+                  错题
+                </span>
+              )}
               {current.card.tags.map((tag) => (
                 <Tag key={tag}>{tag}</Tag>
               ))}
@@ -265,6 +288,9 @@ export default function Study() {
       {toast && (
         <div className="fixed bottom-24 right-4 z-50 animate-pop-in rounded-2xl border border-brand-200 bg-white px-5 py-3 shadow-lg md:bottom-8 md:right-8">
           <div className="text-lg font-semibold text-brand-700">+{toast.xp} XP</div>
+          {toast.left && (
+            <div className="mt-1 text-xs text-emerald-600">已移出错题本</div>
+          )}
           {toast.unlocked.map((achievement) => (
             <div key={achievement.code} className="mt-1 text-xs text-zinc-600">
               解锁成就：{achievement.title}

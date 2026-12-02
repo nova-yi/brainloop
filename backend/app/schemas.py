@@ -69,6 +69,9 @@ class CardOut(BaseModel):
     difficulty: float
     reps: int
     lapses: int
+    wrong_count: int = 0
+    recovery_streak: int = 0
+    in_mistake_book: bool = False
     last_review: datetime | None = None
     created_at: datetime
 
@@ -102,6 +105,20 @@ class ReviewRequest(BaseModel):
     rating: int = Field(ge=1, le=4)
 
 
+class MistakeItem(BaseModel):
+    card: CardOut
+    deck_name: str
+    wrong_count: int
+    recovery_streak: int
+    last_wrong_at: datetime | None = None
+
+
+class MistakesOut(BaseModel):
+    total: int
+    due_now: int
+    items: list[MistakeItem]
+
+
 class AchievementOut(BaseModel):
     code: str
     title: str
@@ -120,6 +137,7 @@ class ReviewResult(BaseModel):
     level_target: int
     streak_days: int
     unlocked: list[AchievementOut] = []
+    left_mistakes: bool = False
 
 
 class DailyPoint(BaseModel):
@@ -147,6 +165,7 @@ class StatsOut(BaseModel):
     level_target: int
     daily_goal: int
     today_reviews: int
+    mistakes_count: int = 0
     daily: list[DailyPoint]
     heatmap: list[DailyPoint]
     mastery: MasteryOut

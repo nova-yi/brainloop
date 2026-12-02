@@ -243,6 +243,11 @@ export default function DeckDetail() {
                   <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-medium">
                     {stateLabels[card.state] ?? card.state}
                   </span>
+                  {card.in_mistake_book && (
+                    <span className="rounded bg-rose-50 px-1.5 py-0.5 font-medium text-rose-600">
+                      错题
+                    </span>
+                  )}
                   <span>复习 {card.reps} 次</span>
                   {card.tags.map((tag) => (
                     <Tag key={tag}>{tag}</Tag>

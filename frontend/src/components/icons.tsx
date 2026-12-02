@@ -14,7 +14,8 @@ type IconName =
   | "trash"
   | "back"
   | "clock"
-  | "search";
+  | "search"
+  | "target";
 
 const paths: Record<IconName, string> = {
   today: "M4 6h16M4 12h10M4 18h7",
@@ -33,6 +34,7 @@ const paths: Record<IconName, string> = {
   back: "M15 18l-6-6 6-6",
   clock: "M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
   search: "M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-3.5-3.5",
+  target: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 13a1 1 0 100-2 1 1 0 000 2z",
 };
 
 export default function Icon({

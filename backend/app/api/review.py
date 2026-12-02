@@ -35,13 +35,20 @@ def get_stats(db: Session) -> UserStats:
 def get_queue(
     limit: int = Query(default=20, ge=1, le=100),
     deck_id: int | None = None,
+    mistakes_only: bool = False,
     db: Session = Depends(get_db),
 ) -> list[QueueItem]:
     now = datetime.now()
-    stmt = select(Card).where(Card.due <= now)
+    stmt = select(Card)
+    if mistakes_only:
+        stmt = stmt.where(Card.in_mistake_book.is_(True))
+        stmt = stmt.order_by(Card.wrong_count.desc(), Card.due, Card.id)
+    else:
+        stmt = stmt.where(Card.due <= now)
+        stmt = stmt.order_by(Card.due, Card.id)
     if deck_id is not None:
         stmt = stmt.where(Card.deck_id == deck_id)
-    cards = db.scalars(stmt.order_by(Card.due, Card.id).limit(limit)).all()
+    cards = db.scalars(stmt.limit(limit)).all()
     deck_names = dict(db.execute(select(Deck.id, Deck.name)).all())
 
     return [
@@ -90,6 +97,20 @@ def submit_review(
     card.reps += 1
     card.lapses = info.lapses
     card.last_review = now
+
+    was_in_mistakes = card.in_mistake_book
+    if payload.rating == 1:
+        card.wrong_count += 1
+        card.recovery_streak = 0
+        card.in_mistake_book = True
+    elif payload.rating == 2:
+        card.recovery_streak = 0
+    elif card.in_mistake_book:
+        card.recovery_streak += 1
+        if card.recovery_streak >= 2:
+            card.in_mistake_book = False
+            card.recovery_streak = 0
+    left_mistakes = was_in_mistakes and not card.in_mistake_book
 
     xp_gain = xp_for_rating(payload.rating)
     db.add(
@@ -143,4 +164,5 @@ def submit_review(
         level_target=target,
         streak_days=stats.streak_days,
         unlocked=unlocked,
+        left_mistakes=left_mistakes,
     )

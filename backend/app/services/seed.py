@@ -94,6 +94,9 @@ def seed_if_empty(db: Session) -> int:
             card.difficulty = 0.0
             card.reps = 0
             card.lapses = 0
+            card.wrong_count = 0
+            card.recovery_streak = 0
+            card.in_mistake_book = False
             card.last_review = None
             continue
         card.state = "review"
@@ -101,6 +104,14 @@ def seed_if_empty(db: Session) -> int:
         card.difficulty = round(rng.uniform(3.0, 8.0), 2)
         card.reps = rng.randint(1, 15)
         card.lapses = rng.randint(0, 2)
+        if rng.random() < 0.45:
+            card.in_mistake_book = True
+            card.wrong_count = rng.randint(1, 4)
+            card.recovery_streak = rng.choice([0, 1])
+        else:
+            card.in_mistake_book = False
+            card.wrong_count = 0
+            card.recovery_streak = 0
         card.last_review = now - timedelta(days=rng.randint(1, 20))
         if rng.random() < 0.45:
             card.due = now - timedelta(hours=rng.randint(1, 40))

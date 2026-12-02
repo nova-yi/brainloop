@@ -55,6 +55,13 @@ def overview(db: Session = Depends(get_db)) -> StatsOut:
         or 0
     )
 
+    mistakes_count = (
+        db.scalar(
+            select(func.count(Card.id)).where(Card.in_mistake_book.is_(True))
+        )
+        or 0
+    )
+
     stats = get_stats(db)
     level, progress, target = level_info(stats.xp)
 
@@ -102,6 +109,7 @@ def overview(db: Session = Depends(get_db)) -> StatsOut:
         level_target=target,
         daily_goal=stats.daily_goal,
         today_reviews=today_reviews,
+        mistakes_count=mistakes_count,
         daily=daily,
         heatmap=heatmap,
         mastery=mastery,

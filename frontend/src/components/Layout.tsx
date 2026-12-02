@@ -7,6 +7,7 @@ import { Progress } from "./ui";
 
 const navItems = [
   { to: "/", label: "今日学习", icon: "today", end: true },
+  { to: "/mistakes", label: "错题本", icon: "target", end: false },
   { to: "/decks", label: "卡片集", icon: "decks", end: false },
   { to: "/generate", label: "AI 生成", icon: "sparkles", end: false },
   { to: "/stats", label: "数据与成就", icon: "chart", end: false },

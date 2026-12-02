@@ -117,3 +117,31 @@ def test_achievements_unlocked(client: TestClient) -> None:
     items = response.json()
     assert any(item["code"] == "first_review" and item["unlocked"] for item in items)
     assert any(item["code"] == "streak_7" and item["unlocked"] for item in items)
+
+
+def test_mistake_book_flow(client: TestClient) -> None:
+    cards = client.get("/api/v1/cards?page_size=200").json()["items"]
+    card = next(item for item in cards if not item["in_mistake_book"])
+
+    wrong = client.post(f"/api/v1/review/{card['id']}", json={"rating": 1})
+    assert wrong.status_code == 200
+    assert wrong.json()["card"]["in_mistake_book"] is True
+
+    mistakes = client.get("/api/v1/mistakes").json()
+    assert mistakes["total"] >= 1
+    assert any(item["card"]["id"] == card["id"] for item in mistakes["items"])
+
+    session = client.get("/api/v1/review/queue?mistakes_only=true&limit=100").json()
+    assert any(item["card"]["id"] == card["id"] for item in session)
+
+    first_good = client.post(f"/api/v1/review/{card['id']}", json={"rating": 3})
+    assert first_good.json()["card"]["in_mistake_book"] is True
+    assert first_good.json()["card"]["recovery_streak"] == 1
+
+    second_good = client.post(f"/api/v1/review/{card['id']}", json={"rating": 3})
+    assert second_good.json()["left_mistakes"] is True
+    assert second_good.json()["card"]["in_mistake_book"] is False
+
+    remaining = client.get("/api/v1/mistakes").json()
+    assert not any(item["card"]["id"] == card["id"] for item in remaining["items"])
+

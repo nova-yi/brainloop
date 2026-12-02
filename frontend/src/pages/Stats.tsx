@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import {
   CartesianGrid,
   Line,
@@ -183,6 +184,12 @@ export default function Stats() {
           max={stats.daily_goal}
           className="mt-3"
         />
+        <div className="mt-3 flex items-center justify-between text-xs text-zinc-500">
+          <span>错题本 {stats.mistakes_count} 张</span>
+          <Link to="/mistakes" className="text-brand-700 hover:underline">
+            去巩固 →
+          </Link>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
