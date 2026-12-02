@@ -7,6 +7,10 @@
 
 > A local-first spaced-repetition learning app with an AI coach. Turn notes into flashcards, review them on an FSRS schedule, and stay motivated with XP, streaks and achievements.
 
+## 预览
+
+![BrainLoop 今日学习页](docs/study.png)
+
 ## 为什么是 BrainLoop
 
 大多数背单词/卡片工具停留在「今天要复习 80 张」。BrainLoop 关注的是**为什么第二天还会打开它**：
