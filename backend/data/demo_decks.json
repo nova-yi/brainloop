@@ -1,0 +1,217 @@
+{
+  "decks": [
+    {
+      "name": "机器学习基础",
+      "description": "过拟合、正则化、评估指标等核心概念",
+      "color": "violet",
+      "cards": [
+        {
+          "front": "过拟合是什么？",
+          "back": "模型在训练集上表现很好，但在未见过的数据上表现明显变差，说明它记住了训练数据的噪声而不是规律。",
+          "note": "常见信号：训练损失持续下降，验证损失开始上升。",
+          "tags": ["ml", "基础"]
+        },
+        {
+          "front": "正则化解决什么问题？",
+          "back": "在损失函数中加入对参数规模的惩罚，限制模型复杂度，从而缓解过拟合。",
+          "note": "L1 倾向稀疏，L2 倾向让权重整体变小。",
+          "tags": ["ml", "正则化"]
+        },
+        {
+          "front": "交叉验证的作用是什么？",
+          "back": "把数据分成 K 份，轮流用其中一份做验证、其余做训练，得到更稳定的泛化性能估计。",
+          "note": "小数据集常用 5 折或 10 折。",
+          "tags": ["ml", "评估"]
+        },
+        {
+          "front": "梯度下降的基本思想是什么？",
+          "back": "沿着损失函数负梯度方向更新参数，使损失逐步下降。",
+          "note": "学习率决定每一步走多远。",
+          "tags": ["ml", "优化"]
+        },
+        {
+          "front": "学习率过大会怎样？",
+          "back": "参数更新步长过大，可能在最优点附近震荡甚至发散，损失不降反升。",
+          "note": "可以配合学习率预热和衰减策略。",
+          "tags": ["ml", "优化"]
+        },
+        {
+          "front": "偏差与方差的权衡是什么？",
+          "back": "偏差衡量模型的系统性错误，方差衡量模型对训练数据扰动的敏感度；模型复杂度上升通常偏差下降、方差上升。",
+          "note": "欠拟合是高偏差，过拟合是高方差。",
+          "tags": ["ml", "基础"]
+        },
+        {
+          "front": "精确率和召回率分别衡量什么？",
+          "back": "精确率 = TP / (TP + FP)，衡量预测为正的样本里有多少是真的；召回率 = TP / (TP + FN)，衡量真实正样本里找回了多少。",
+          "note": "两者往往此消彼长。",
+          "tags": ["ml", "评估"]
+        },
+        {
+          "front": "AUC 的含义是什么？",
+          "back": "ROC 曲线下的面积，表示随机取一个正样本和一个负样本时，模型给正样本更高分的概率。",
+          "note": "AUC 对类别不平衡不敏感，但业务上仍要看精确率与召回率。",
+          "tags": ["ml", "评估"]
+        },
+        {
+          "front": "集成学习为什么有效？",
+          "back": "组合多个弱学习器的预测，可以降低方差或偏差，得到比单个模型更稳健的结果。",
+          "note": "Bagging 主要降方差，Boosting 主要降偏差。",
+          "tags": ["ml", "集成"]
+        },
+        {
+          "front": "特征工程的目标是什么？",
+          "back": "从原始数据中构造更有信息量、更符合模型假设的特征，让模型更容易学到规律。",
+          "note": "包括归一化、编码、交叉特征、时间窗口统计等。",
+          "tags": ["ml", "特征"]
+        },
+        {
+          "front": "损失函数的作用是什么？",
+          "back": "衡量模型预测与真实目标之间的差异，为参数优化提供方向。",
+          "note": "回归常用 MSE，分类常用交叉熵。",
+          "tags": ["ml", "基础"]
+        },
+        {
+          "front": "注意力机制在做什么？",
+          "back": "为输入的不同位置分配不同权重，让模型在生成当前输出时动态聚焦到最相关的信息。",
+          "note": "Transformer 的核心组件之一。",
+          "tags": ["ml", "深度学习"]
+        }
+      ]
+    },
+    {
+      "name": "Python 与工程实践",
+      "description": "面试高频与日常开发必备",
+      "color": "sky",
+      "cards": [
+        {
+          "front": "GIL 是什么？",
+          "back": "CPython 的全局解释器锁，同一时刻只允许一个线程执行 Python 字节码，因此 CPU 密集任务难以靠多线程加速。",
+          "note": "IO 密集可用多线程，CPU 密集可用多进程或原生扩展。",
+          "tags": ["python", "并发"]
+        },
+        {
+          "front": "装饰器的作用是什么？",
+          "back": "在不修改原函数代码的前提下，为函数增加额外行为，例如日志、计时、权限校验。",
+          "note": "本质是接收函数并返回新函数的高阶函数。",
+          "tags": ["python", "语法"]
+        },
+        {
+          "front": "生成器和普通函数的区别是什么？",
+          "back": "生成器使用 yield 逐个产出值，惰性计算、节省内存，适合处理大数据流。",
+          "note": "生成器只能遍历一次。",
+          "tags": ["python", "语法"]
+        },
+        {
+          "front": "深拷贝和浅拷贝的区别是什么？",
+          "back": "浅拷贝只复制最外层对象，内部对象仍共享引用；深拷贝递归复制所有层级，彼此完全独立。",
+          "note": "copy.copy 与 copy.deepcopy。",
+          "tags": ["python", "内存"]
+        },
+        {
+          "front": "上下文管理器解决什么问题？",
+          "back": "通过 with 语句保证资源在进入和退出时被正确初始化与释放，即使发生异常也能清理。",
+          "note": "实现 __enter__ 和 __exit__，或用 contextlib。",
+          "tags": ["python", "工程"]
+        },
+        {
+          "front": "list 和 tuple 的核心区别是什么？",
+          "back": "list 可变、支持增删改；tuple 不可变、可作为字典键，通常更省内存。",
+          "note": "需要不可变集合时优先 tuple。",
+          "tags": ["python", "数据结构"]
+        },
+        {
+          "front": "为什么要使用虚拟环境？",
+          "back": "为每个项目隔离 Python 解释器与依赖版本，避免项目之间的依赖冲突。",
+          "note": "常用 venv、uv、conda。",
+          "tags": ["python", "工程"]
+        },
+        {
+          "front": "单元测试应该测什么？",
+          "back": "测试函数的输入输出与边界条件，保证重构时不破坏既有行为。",
+          "note": "遵循 Arrange-Act-Assert 结构，一个测试只验证一个行为。",
+          "tags": ["python", "测试"]
+        },
+        {
+          "front": "类型注解的价值是什么？",
+          "back": "让静态检查工具和 IDE 提前发现类型错误，同时提升代码可读性和可维护性。",
+          "note": "运行时不会强制检查，但 mypy、pyright 会。",
+          "tags": ["python", "工程"]
+        },
+        {
+          "front": "异步 IO 适合什么场景？",
+          "back": "适合大量网络请求、文件读写等 IO 等待型任务，用事件循环在等待时切换任务，提高吞吐。",
+          "note": "CPU 密集任务不应依赖 asyncio 加速。",
+          "tags": ["python", "并发"]
+        }
+      ]
+    },
+    {
+      "name": "英语高频词",
+      "description": "技术写作与论文阅读高频词",
+      "color": "amber",
+      "cards": [
+        {
+          "front": "ubiquitous 是什么意思？",
+          "back": "无处不在的、普遍存在的。",
+          "note": "例：Smartphones have become ubiquitous in modern life.",
+          "tags": ["english", "词汇"]
+        },
+        {
+          "front": "mitigate 是什么意思？",
+          "back": "减轻、缓解（不良影响）。",
+          "note": "例：Regular exercise can mitigate the risk of heart disease.",
+          "tags": ["english", "词汇"]
+        },
+        {
+          "front": "leverage 是什么意思？",
+          "back": "利用（资源、优势）；作名词时指杠杆。",
+          "note": "例：We leverage large-scale data to improve the model.",
+          "tags": ["english", "词汇"]
+        },
+        {
+          "front": "robust 是什么意思？",
+          "back": "稳健的、鲁棒的，能在异常或扰动下保持可靠。",
+          "note": "论文中常指模型对噪声或分布变化不敏感。",
+          "tags": ["english", "词汇"]
+        },
+        {
+          "front": "ambiguous 是什么意思？",
+          "back": "模棱两可的、有歧义的。",
+          "note": "例：The instructions were ambiguous and led to confusion.",
+          "tags": ["english", "词汇"]
+        },
+        {
+          "front": "empirical 是什么意思？",
+          "back": "经验的、基于实验或观察的，而非纯理论的。",
+          "note": "empirical evidence 指实验证据。",
+          "tags": ["english", "词汇"]
+        },
+        {
+          "front": "feasible 是什么意思？",
+          "back": "可行的、可实现的。",
+          "note": "例：It is feasible to train the model on a single GPU.",
+          "tags": ["english", "词汇"]
+        },
+        {
+          "front": "concise 是什么意思？",
+          "back": "简洁的、言简意赅的。",
+          "note": "写作中常要求 concise and clear。",
+          "tags": ["english", "词汇"]
+        },
+        {
+          "front": "deteriorate 是什么意思？",
+          "back": "恶化、变坏。",
+          "note": "例：Model performance deteriorates under distribution shift.",
+          "tags": ["english", "词汇"]
+        },
+        {
+          "front": "substantial 是什么意思？",
+          "back": "大量的、显著的、实质性的。",
+          "note": "例：The method achieves a substantial improvement in accuracy.",
+          "tags": ["english", "词汇"]
+        }
+      ]
+    }
+  ]
+}
