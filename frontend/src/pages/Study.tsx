@@ -61,6 +61,10 @@ export default function Study() {
     unlocked: Achievement[];
     left: boolean;
   } | null>(null);
+  const [explanation, setExplanation] = useState<{
+    text: string;
+    engine: string;
+  } | null>(null);
 
   useEffect(() => {
     if (queueQuery.data) {
@@ -70,6 +74,10 @@ export default function Study() {
       setFlipped(false);
     }
   }, [queueQuery.data]);
+
+  useEffect(() => {
+    setExplanation(null);
+  }, [index]);
 
   const current = queue[index];
 
@@ -90,6 +98,11 @@ export default function Study() {
       queryClient.invalidateQueries({ queryKey: ["decks"] });
       queryClient.invalidateQueries({ queryKey: ["mistakes"] });
     },
+  });
+
+  const explainMutation = useMutation({
+    mutationFn: (cardId: number) => api.explain(cardId),
+    onSuccess: (result) => setExplanation(result),
   });
 
   useEffect(() => {
@@ -236,6 +249,36 @@ export default function Study() {
                   {current.card.note}
                 </p>
               )}
+              <div className="mt-3 border-t border-brand-100 pt-3">
+                {!explanation && (
+                  <button
+                    onClick={() => explainMutation.mutate(current.card.id)}
+                    disabled={explainMutation.isPending}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-xs font-medium text-brand-700 transition-colors hover:bg-brand-50 disabled:opacity-60"
+                  >
+                    <Icon name="sparkles" size={14} />
+                    {explainMutation.isPending ? "AI 正在讲解…" : "让 AI 讲解"}
+                  </button>
+                )}
+                {explainMutation.isError && (
+                  <p className="mt-2 text-xs text-red-600">
+                    {(explainMutation.error as Error).message}
+                  </p>
+                )}
+                {explanation && (
+                  <div className="rounded-xl border border-brand-100 bg-white p-4">
+                    <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                      <span>AI 讲解</span>
+                      <span>
+                        {explanation.engine === "llm" ? "LLM 生成" : "规则讲解"}
+                      </span>
+                    </div>
+                    <p className="mt-2 whitespace-pre-line text-sm leading-6 text-zinc-700">
+                      {explanation.text}
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 

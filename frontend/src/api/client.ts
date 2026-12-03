@@ -192,6 +192,15 @@ export const api = {
       body: JSON.stringify({ deck_id: deckId, cards: payload }),
     }),
 
+  exportUrl: (deckId?: number) =>
+    `${BASE}/cards/export${deckId ? `?deck_id=${deckId}` : ""}`,
+
+  importCards: (deckId: number, content: string) =>
+    request<{ imported: number; skipped: number }>("/cards/import", {
+      method: "POST",
+      body: JSON.stringify({ deck_id: deckId, content }),
+    }),
+
   queue: (deckId?: number, limit = 50, mistakesOnly = false) =>
     request<QueueItem[]>(
       `/review/queue${qs({

@@ -1,6 +1,10 @@
+import csv
+import io
+import re
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import PlainTextResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -9,6 +13,8 @@ from ..models import Card, Deck
 from ..schemas import (
     CardBulkCreate,
     CardCreate,
+    CardImportRequest,
+    CardImportResult,
     CardListOut,
     CardOut,
     CardUpdate,
@@ -22,6 +28,92 @@ def _require_deck(db: Session, deck_id: int) -> Deck:
     if deck is None:
         raise HTTPException(status_code=404, detail="卡片集不存在")
     return deck
+
+
+@router.get("/export", response_class=PlainTextResponse)
+def export_cards(
+    deck_id: int | None = None, db: Session = Depends(get_db)
+) -> PlainTextResponse:
+    stmt = select(Card)
+    if deck_id is not None:
+        _require_deck(db, deck_id)
+        stmt = stmt.where(Card.deck_id == deck_id)
+    cards = db.scalars(stmt.order_by(Card.id)).all()
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["front", "back", "note", "tags"])
+    for card in cards:
+        writer.writerow(
+            [card.front, card.back, card.note, ";".join(card.tags or [])]
+        )
+
+    filename = (
+        f"brainloop-deck-{deck_id}.csv" if deck_id is not None else "brainloop-cards.csv"
+    )
+    return PlainTextResponse(
+        buffer.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.post("/import", response_model=CardImportResult, status_code=201)
+def import_cards(
+    payload: CardImportRequest, db: Session = Depends(get_db)
+) -> CardImportResult:
+    _require_deck(db, payload.deck_id)
+    rows = list(csv.reader(io.StringIO(payload.content.lstrip("\ufeff"))))
+    if not rows:
+        return CardImportResult(imported=0, skipped=0)
+
+    header = [cell.strip().lower() for cell in rows[0]]
+    has_header = "front" in header and "back" in header
+    if has_header:
+        index = {name: position for position, name in enumerate(header)}
+        data_rows = rows[1:]
+    else:
+        index = {"front": 0, "back": 1, "note": 2, "tags": 3}
+        data_rows = rows
+
+    def value(row: list[str], key: str) -> str:
+        position = index.get(key)
+        if position is None or position >= len(row):
+            return ""
+        return row[position].strip()
+
+    now = datetime.now()
+    cards: list[Card] = []
+    skipped = 0
+    for row in data_rows:
+        front = value(row, "front")
+        back = value(row, "back")
+        if not front or not back:
+            skipped += 1
+            continue
+        tags = [
+            tag.strip()
+            for tag in re.split(r"[;|]", value(row, "tags"))
+            if tag.strip()
+        ]
+        cards.append(
+            Card(
+                deck_id=payload.deck_id,
+                front=front,
+                back=back,
+                note=value(row, "note"),
+                tags=tags,
+                state="new",
+                due=now,
+            )
+        )
+        if len(cards) >= 1000:
+            break
+
+    if cards:
+        db.add_all(cards)
+        db.commit()
+    return CardImportResult(imported=len(cards), skipped=skipped)
 
 
 @router.get("", response_model=CardListOut)

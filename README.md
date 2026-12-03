@@ -26,6 +26,7 @@
 - **今日队列**：只出现到期卡片，支持空格翻面、1-4 键评分
 - **错题本**：评分「忘记」自动收集，连续答对 2 次移出，支持一键专项复习
 - **卡片管理**：卡片集、卡片增删、标签、搜索
+- **导入导出**：CSV 批量导入与导出，方便迁移和备份
 - **AI 生成**：粘贴笔记自动拆成问答卡，LLM 可选，失败自动降级为规则生成
 - **AI 讲解**：为单张卡片生成解释与记忆建议
 - **游戏化**：XP、等级、连续学习天数、10 个成就
@@ -120,6 +121,8 @@ LLM_MODEL=deepseek-chat
 | GET | `/api/v1/cards` | 卡片列表（`deck_id` / `q` / 分页） |
 | POST | `/api/v1/cards` | 新建卡片 |
 | POST | `/api/v1/cards/bulk` | 批量导入 |
+| GET | `/api/v1/cards/export` | 导出 CSV（可按 `deck_id`） |
+| POST | `/api/v1/cards/import` | 从 CSV 导入卡片 |
 | GET | `/api/v1/review/queue` | 复习队列（含四档间隔预览，`mistakes_only` 专项） |
 | POST | `/api/v1/review/{card_id}` | 提交评分并更新调度 |
 | GET | `/api/v1/mistakes` | 错题本列表 |
@@ -176,7 +179,8 @@ brainloop/
 - [x] XP / 等级 / 连击 / 成就
 - [x] AI 卡片生成与讲解（可选 LLM）
 - [x] 学习热力图与掌握度统计
-- [ ] Markdown / Anki / CSV 导入导出
+- [x] CSV 导入导出
+- [ ] Markdown / Anki 导入
 - [ ] 移动端 PWA 与离线复习
 - [ ] 周报与好友 PK
 

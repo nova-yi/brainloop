@@ -145,3 +145,38 @@ def test_mistake_book_flow(client: TestClient) -> None:
     remaining = client.get("/api/v1/mistakes").json()
     assert not any(item["card"]["id"] == card["id"] for item in remaining["items"])
 
+
+def test_csv_export_import(client: TestClient) -> None:
+    deck = client.post("/api/v1/decks", json={"name": "CSV 测试集"}).json()
+    deck_id = deck["id"]
+    client.post(
+        "/api/v1/cards/bulk",
+        json={
+            "deck_id": deck_id,
+            "cards": [{"front": "Q1", "back": "A1", "tags": ["x"]}],
+        },
+    )
+
+    exported = client.get(f"/api/v1/cards/export?deck_id={deck_id}")
+    assert exported.status_code == 200
+    assert "front,back,note,tags" in exported.text
+    assert "Q1,A1" in exported.text
+
+    content = (
+        "front,back,note,tags\n"
+        "Q2,A2,note2,tag1;tag2\n"
+        "Q3,A3,,\n"
+        ",\n"
+    )
+    imported = client.post(
+        "/api/v1/cards/import",
+        json={"deck_id": deck_id, "content": content},
+    )
+    assert imported.status_code == 201
+    assert imported.json() == {"imported": 2, "skipped": 1}
+
+    cards = client.get(f"/api/v1/cards?deck_id={deck_id}").json()
+    assert cards["total"] == 3
+    assert any(card["tags"] == ["tag1", "tag2"] for card in cards["items"])
+
+

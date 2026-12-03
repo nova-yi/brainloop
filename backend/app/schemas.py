@@ -95,6 +95,16 @@ class CardBulkCreate(BaseModel):
     cards: list[CardBulkItem] = Field(min_length=1)
 
 
+class CardImportRequest(BaseModel):
+    deck_id: int
+    content: str = Field(min_length=1)
+
+
+class CardImportResult(BaseModel):
+    imported: int
+    skipped: int
+
+
 class QueueItem(BaseModel):
     card: CardOut
     deck_name: str

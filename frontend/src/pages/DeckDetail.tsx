@@ -41,6 +41,7 @@ export default function DeckDetail() {
   const [back, setBack] = useState("");
   const [note, setNote] = useState("");
   const [tags, setTags] = useState("");
+  const [csvText, setCsvText] = useState("");
 
   const createCard = useMutation({
     mutationFn: () =>
@@ -59,6 +60,17 @@ export default function DeckDetail() {
       setBack("");
       setNote("");
       setTags("");
+      queryClient.invalidateQueries({ queryKey: ["cards", deckId] });
+      queryClient.invalidateQueries({ queryKey: ["deck", deckId] });
+      queryClient.invalidateQueries({ queryKey: ["decks"] });
+      queryClient.invalidateQueries({ queryKey: ["stats"] });
+    },
+  });
+
+  const importMutation = useMutation({
+    mutationFn: () => api.importCards(deckId, csvText),
+    onSuccess: () => {
+      setCsvText("");
       queryClient.invalidateQueries({ queryKey: ["cards", deckId] });
       queryClient.invalidateQueries({ queryKey: ["deck", deckId] });
       queryClient.invalidateQueries({ queryKey: ["decks"] });
@@ -225,6 +237,53 @@ export default function DeckDetail() {
             )}
           </div>
         </div>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5">
+        <details>
+          <summary className="cursor-pointer text-sm font-semibold text-zinc-900">
+            批量导入 / 导出 CSV
+          </summary>
+          <p className="mt-2 text-xs leading-5 text-zinc-500">
+            列：front, back, note, tags（标签用分号分隔）。可以先导出 CSV 参考格式。
+          </p>
+          <textarea
+            value={csvText}
+            onChange={(event) => setCsvText(event.target.value)}
+            rows={5}
+            placeholder={
+              "front,back,note,tags\n过拟合是什么？,模型记住训练噪声，泛化变差,…,ml;基础"
+            }
+            className="mt-3 w-full resize-y rounded-lg border border-zinc-200 px-3 py-2 font-mono text-xs leading-5 outline-none focus:border-brand-500"
+          />
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <a
+              href={api.exportUrl(deckId)}
+              download
+              className={buttonClass("secondary")}
+            >
+              导出 CSV
+            </a>
+            <Button
+              variant="primary"
+              onClick={() => importMutation.mutate()}
+              disabled={!csvText.trim() || importMutation.isPending}
+            >
+              {importMutation.isPending ? "导入中…" : "导入 CSV"}
+            </Button>
+            {importMutation.data && (
+              <span className="text-xs text-brand-700">
+                已导入 {importMutation.data.imported} 张，跳过{" "}
+                {importMutation.data.skipped} 张
+              </span>
+            )}
+            {importMutation.isError && (
+              <span className="text-xs text-red-600">
+                {(importMutation.error as Error).message}
+              </span>
+            )}
+          </div>
+        </details>
       </section>
 
       <section className="mt-8">
