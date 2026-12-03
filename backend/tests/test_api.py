@@ -34,15 +34,16 @@ def test_health_and_config(client: TestClient) -> None:
 
 def test_demo_data_seeded(client: TestClient) -> None:
     decks = client.get("/api/v1/decks").json()
-    assert len(decks) == 9
+    assert len(decks) == 15
     names = {deck["name"] for deck in decks}
     assert "深度学习与大模型" in names
-    assert "数据结构与算法" in names
-    assert "世界历史" in names
-    assert sum(deck["card_count"] for deck in decks) >= 90
+    assert "数据库与 SQL" in names
+    assert "操作系统" in names
+    assert "成语典故" in names
+    assert sum(deck["card_count"] for deck in decks) >= 150
 
     stats = client.get("/api/v1/stats/overview").json()
-    assert stats["cards_total"] >= 90
+    assert stats["cards_total"] >= 150
     assert stats["streak_days"] >= 7
     assert stats["reviews_total"] > 0
 

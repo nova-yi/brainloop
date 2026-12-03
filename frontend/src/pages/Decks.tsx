@@ -12,6 +12,11 @@ const deckColors: Record<string, string> = {
   amber: "bg-amber-500",
   emerald: "bg-emerald-500",
   rose: "bg-rose-500",
+  cyan: "bg-cyan-500",
+  indigo: "bg-indigo-500",
+  teal: "bg-teal-500",
+  orange: "bg-orange-500",
+  fuchsia: "bg-fuchsia-500",
 };
 
 export default function Decks() {
